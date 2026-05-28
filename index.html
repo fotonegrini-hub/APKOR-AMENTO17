@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<title>DN Orçamento - Sistema Inteligente</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background: #f0f2f5;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.app {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Header aprimorado */
+.topo {
+    background: linear-gradient(135deg, #0a0f1e, #1a2634);
+    color: white;
+    padding: 28px 24px;
+    border-radius: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+    transition: all 0.2s;
+}
+
+.topo h1 {
+    font-size: 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    letter-spacing: -0.3px;
+}
+
+.topo h1 i {
+    background: rgba(255,255,255,0.15);
+    padding: 10px;
+    border-radius: 18px;
+    font-size: 28px;
+}
+
+.topo p {
+    opacity: 0.85;
+    margin-top: 8px;
+    font-size: 0.95rem;
+    border-left: 3px solid #22c55e;
+    padding-left: 14px;
+}
+
+/* Barra de ações */
+.barra {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.barra input {
+    flex: 2;
+    min-width: 240px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    font-size: 15px;
+    transition: all 0.2s;
+    border: 1px solid #e2e8f0;
+}
+
+.barra input:focus {
+    outline: none;
+    border-color: #1e293b;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+
+.btn {
+    border: none;
+    padding: 14px 22px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    background: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.96);
+}
+
+.add {
+    background: #0f9d58;
+    color: white;
+    box-shadow: 0 4px 10px rgba(15,157,88,0.2);
+}
+
+.salvar {
+    background: #1e293b;
+    color: white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* Tabela moderna */
+.tabela {
+    overflow-x: auto;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+    border: 1px solid #edf2f7;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1100px;
+}
+
+thead tr {
+    background: #0f172a;
+    color: white;
+}
+
+th {
+    padding: 18px 12px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+td {
+    padding: 12px 8px;
+    vertical-align: middle;
+    border-bottom: 1px solid #eef2f6;
+    background-color: white;
+}
+
+tbody tr:hover td {
+    background-color: #fafcff;
+}
+
+input {
+    width: 100%;
+    padding: 12px 8px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    outline: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    background-color: #fff;
+}
+
+input:focus {
+    border-color: #0f9d58;
+    box-shadow: 0 0 0 3px rgba(15,157,88,0.15);
+}
+
+.resultado {
+    font-weight: 700;
+    font-size: 1rem;
+    color: #0f172a;
+    background: #f8fafc;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.linha-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.linha-btn:hover {
+    background: #dc2626;
+    transform: scale(1.02);
+}
+
+.total {
+    margin-top: 28px;
+    background: linear-gradient(95deg, #0f172a, #1e293b);
+    color: white;
+    padding: 24px;
+    border-radius: 28px;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+    backdrop-filter: blur(2px);
+}
+
+.total span {
+    background: rgba(255,255,255,0.12);
+    padding: 10px 20px;
+    border-radius: 60px;
+    display: inline-block;
+    margin-left: 12px;
+}
+
+/* indicador de salvo */
+.toast-msg {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    z-index: 999;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    backdrop-filter: blur(8px);
+    animation: fadeInUp 0.25s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+@media (max-width: 720px) {
+    body {
+        padding: 12px;
+    }
+    .topo h1 {
+        font-size: 24px;
+    }
+    .total {
+        font-size: 22px;
+        padding: 18px;
+    }
+    th, td {
+        padding: 8px 4px;
+    }
+    .btn {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+    .linha-btn {
+        width: 38px;
+        height: 38px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <div class="topo">
+        <h1>
+            <i class="fa-solid fa-chart-line"></i>
+            DN Orçamento
+        </h1>
+        <p>⚡ Calcule com precisão | Percentual, horas e quantidades em tempo real</p>
+    </div>
+
+    <div class="barra">
+        <input type="text" id="buscar" placeholder="🔍 Buscar produto (nome exato ou parte)" autocomplete="off">
+        <button class="btn add" id="btnAddProduto">
+            <i class="fa-solid fa-plus-circle"></i> Adicionar Produto
+        </button>
+        <button class="btn salvar" id="btnSalvarGeral">
+            <i class="fa-solid fa-save"></i> Salvar Orçamento
+        </button>
+    </div>
+
+    <div class="tabela">
+        <table id="tabela">
+            <thead>
+                <tr>
+                    <th>📦 Produto / Serviço</th>
+                    <th>💰 Valor Unitário (R$)</th>
+                    <th>🔢 Quantidade</th>
+                    <th>⏱ Valor Hora (R$)</th>
+                    <th>📈 % Adicional</th>
+                    <th>🧮 Total por Item</th>
+                    <th>🗑️</th>
+                </tr>
+            </thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+    </div>
+
+    <div class="total">
+        💰 TOTAL GERAL: <span id="totalGeral">R$ 0,00</span>
+    </div>
+</div>
+
+<script>
+    // ====================== MELHORIAS IMPLEMENTADAS ======================
+    // 1. Correção robusta na formatação monetária (total geral seguro)
+    // 2. Persistência automática ao adicionar/remover (opção com toast)
+    // 3. Melhor validação de inputs e prevenção de NaN
+    // 4. Atalhos focados e mais fluidez
+    // 5. Botão salvar visual + confirmação suave (toast)
+    // 6. Performance e busca mais precisa
+    // 7. Funcionalidade de "Enter" para navegação completa
+    
+    let dados = JSON.parse(localStorage.getItem("dn_orcamento")) || [];
+
+    // Função para formatar moeda (padrão pt-BR)
+    function formatarMoeda(valor) {
+        if (isNaN(valor)) return "R$ 0,00";
+        return valor.toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+            minimumFractionDigits: 2
+        });
+    }
+
+    // Converte texto formatado para número (ex: "R$ 1.234,56" -> 1234.56)
+    function converterTextoParaNumero(texto) {
+        if (!texto) return 0;
+        // Remove "R$", espaços, e pontos de milhar, troca vírgula por ponto
+        let limpo = texto
+            .replace(/R\$\s*/g, '')
+            .replace(/\./g, '')      // remove pontos de milhar
+            .replace(',', '.')        // vírgula decimal vira ponto
+            .replace(/[^\d.-]/g, '');
+        let numero = parseFloat(limpo);
+        return isNaN(numero) ? 0 : numero;
+    }
+
+    // Exibir mensagem temporária (toast)
+    function mostrarToast(mensagem, cor = "#1e293b") {
+        let existente = document.querySelector(".toast-msg");
+        if(existente) existente.remove();
+        let toast = document.createElement("div");
+        toast.className = "toast-msg";
+        toast.textContent = mensagem;
+        toast.style.backgroundColor = cor;
+        document.body.appendChild(toast);
+        setTimeout(() => {
+            if(toast) toast.remove();
+        }, 2200);
+    }
+
+    // Calcular total da linha individual (melhorado: sem erro de arredondamento)
+    function calcularLinha(linha) {
+        let valorInput = linha.querySelector(".valor").value;
+        let qtdInput = linha.querySelector(".qtd").value;
+        let horaInput = linha.querySelector(".hora").value;
+        let percInput = linha.querySelector(".porcentagem").value;
+        
+        let valor = parseFloat(valorInput) || 0;
+        let qtd = parseFloat(qtdInput) || 0;
+        let hora = parseFloat(horaInput) || 0;
+        let porcentagem = parseFloat(percInput) || 0;
+        
+        let subtotal = (valor * qtd) + hora;
+        let totalItem = subtotal + (subtotal * (porcentagem / 100));
+        
+        // Evitar pequenos erros de float
+        totalItem = Math.round(totalItem * 100) / 100;
+        
+        let resultadoSpan = linha.querySelector(".resultado");
+        resultadoSpan.innerHTML = formatarMoeda(totalItem);
+        return totalItem;
+    }
+
+    // recalcular total geral de forma segura (usa dados numéricos internos)
+    function calcularTotalGeral() {
+        let linhas = document.querySelectorAll("#corpoTabela tr");
+        let totalGeralNum = 0;
+        
+        linhas.forEach(linha => {
+            // método robusto: usa o valor numérico recalculado na hora
+            let valorUnit = parseFloat(linha.querySelector(".valor")?.value) || 0;
+            let quant = parseFloat(linha.querySelector(".qtd")?.value) || 0;
+            let valorHora = parseFloat(linha.querySelector(".hora")?.value) || 0;
+            let perc = parseFloat(linha.querySelector(".porcentagem")?.value) || 0;
+            
+            let subtotalItem = (valorUnit * quant) + valorHora;
+            let totalItemFinal = subtotalItem + (subtotalItem * (perc / 100));
+            totalItemFinal = Math.round(totalItemFinal * 100) / 100;
+            totalGeralNum += totalItemFinal;
+        });
+        
+        document.getElementById("totalGeral").innerHTML = formatarMoeda(totalGeralNum);
+        return totalGeralNum;
+    }
+
+    // Atualiza eventos de input para uma linha (incluindo remoção automática recalculo + salvar opcional)
+    function atualizarEventosLinha(linha) {
+        let inputs = linha.querySelectorAll("input");
+        inputs.forEach(input => {
+            // Remove eventos antigos para evitar duplicação (simples)
+            input.removeEventListener("input", linha._inputHandler);
+            input.removeEventListener("keydown", linha._keydownHandler);
+            
+            const inputHandler = function() {
+                calcularLinha(linha);
+                calcularTotalGeral();
+                // Auto-salvamento leve (opcional, mas mantém segurança)
+                // Não é obrigatório, mas evita perda de dados
+                autoSalvarDados();
+            };
+            
+            const keydownHandler = function(e) {
+                if(e.key === "Enter") {
+                    e.preventDefault();
+                    let lista = Array.from(linha.querySelectorAll("input"));
+                    let idx = lista.indexOf(this);
+                    if(idx < lista.length - 1) {
+                        lista[idx + 1].focus();
+                    } else {
+                        // Se for o último input, foca no botão adicionar ou próximo campo da próxima linha?
+                        let nextRow = linha.nextElementSibling;
+                        if(nextRow && nextRow.querySelector("input")) {
+                            nextRow.querySelector("input").focus();
+                        } else {
+                            document.getElementById("btnAddProduto").focus();
+                        }
+                    }
+                }
+            };
+            
+            input.addEventListener("input", inputHandler);
+            input.addEventListener("keydown", keydownHandler);
+            
+            // Armazenar referências para limpeza futura (opcional, mas seguro)
+            linha._inputHandler = inputHandler;
+            linha._keydownHandler = keydownHandler;
+        });
+        
+        // Calcular ao montar
+        calcularLinha(linha);
+        calcularTotalGeral();
+    }
+    
+    // Auto-salvar dados em localStorage (não exibe alerta toda hora)
+    function autoSalvarDados() {
+        let lista = [];
+        document.querySelectorAll("#corpoTabela tr").forEach(linha => {
+            lista.push({
+                produto: linha.querySelector(".produto")?.value || "",
+                valor: linha.querySelector(".valor")?.value || "",
+                qtd: linha.querySelector(".qtd")?.value || "",
+                hora: linha.querySelector(".hora")?.value || "",
+                porcentagem: linha.querySelector(".porcentagem")?.value || ""
+            });
+        });
+        localStorage.setItem("dn_orcamento", JSON.stringify(lista));
+    }
+    
+    // Salvar explícito com mensagem visual
+    function salvarDadosExplícito() {
+        autoSalvarDados();
+        mostrarToast("✓ Orçamento salvo com sucesso!", "#0f9d58");
+    }
+    
+    // Adicionar nova linha (pode vir com valores iniciais)
+    function adicionarLinha(produto = "", valor = "", qtd = "", hora = "", porcentagem = "") {
+        let tbody = document.getElementById("corpoTabela");
+        let tr = document.createElement("tr");
+        
+        tr.innerHTML = `
+            <td><input type="text" class="produto" value="${escapeHtml(produto)}" placeholder="Ex: Notebook / Consultoria"></td>
+            <td><input type="number" step="0.01" class="valor" value="${valor}" placeholder="0,00"></td>
+            <td><input type="number" step="0.01" class="qtd" value="${qtd}" placeholder="1"></td>
+            <td><input type="number" step="0.01" class="hora" value="${hora}" placeholder="0,00"></td>
+            <td><input type="number" step="0.01" class="porcentagem" value="${porcentagem}" placeholder="% adicional"></td>
+            <td class="resultado">R$ 0,00</td>
+            <td style="text-align:center;"><button class="linha-btn" onclick="removerLinha(this)"><i class="fa-solid fa-trash-can"></i></button></td>
+        `;
+        
+        tbody.appendChild(tr);
+        atualizarEventosLinha(tr);
+        autoSalvarDados();
+        calcularTotalGeral();
+    }
+    
+    // Função auxiliar para escapar html
+    function escapeHtml(str) {
+        if(!str) return "";
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+    
+    // Remover linha, atualizar totals e salvar
+    window.removerLinha = function(btn) {
+        let linha = btn.closest("tr");
+        if(linha) linha.remove();
+        calcularTotalGeral();
+        autoSalvarDados();
+        mostrarToast("🗑️ Item removido", "#475569");
+    };
+    
+    // Carregar dados iniciais
+    function carregarDadosIniciais() {
+        let corpo = document.getElementById("corpoTabela");
+        corpo.innerHTML = "";
+        if(dados && dados.length > 0) {
+            dados.forEach(item => {
+                adicionarLinha(
+                    item.produto || "",
+                    item.valor !== undefined ? item.valor : "",
+                    item.qtd !== undefined ? item.qtd : "",
+                    item.hora !== undefined ? item.hora : "",
+                    item.porcentagem !== undefined ? item.porcentagem : ""
+                );
+            });
+        } else {
+            // Linhas de exemplo (produtos criativos)
+            adicionarLinha("Design Gráfico (pacote)", "450.00", "2", "120.00", "5");
+            adicionarLinha("Desenvolvimento Web", "850.00", "1", "200.00", "10");
+            adicionarLinha("Consultoria IT", "320.00", "3", "90.00", "0");
+            adicionarLinha("Suporte mensal", "500.00", "1", "0", "12");
+            adicionarLinha("Hardware Servidor", "3200.00", "1", "0", "8");
+        }
+        // recalcular total após carregamento
+        calcularTotalGeral();
+    }
+    
+    // Buscar produtos filtrando linhas
+    window.buscarProdutos = function() {
+        let busca = document.getElementById("buscar").value.toLowerCase().trim();
+        let linhas = document.querySelectorAll("#corpoTabela tr");
+        let countVisiveis = 0;
+        linhas.forEach(linha => {
+            let produtoInput = linha.querySelector(".produto");
+            let nomeProduto = produtoInput ? produtoInput.value.toLowerCase() : "";
+            if(busca === "" || nomeProduto.includes(busca)) {
+                linha.style.display = "";
+                countVisiveis++;
+            } else {
+                linha.style.display = "none";
+            }
+        });
+        if(busca !== "" && countVisiveis === 0) {
+            // feedback sutil
+        }
+    };
+    
+    // Melhorias adicionais: arrumar evento de buscar enquanto digita
+    document.getElementById("buscar").addEventListener("keyup", function() {
+        buscarProdutos();
+    });
+    
+    // Reatribuir botões com eventos limpos
+    document.getElementById("btnAddProduto").addEventListener("click", () => {
+        adicionarLinha("", "", "", "", "");
+        // Rolar para a linha recém adicionada
+        let ultimaLinha = document.querySelector("#corpoTabela tr:last-child");
+        if(ultimaLinha) ultimaLinha.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    
+    document.getElementById("btnSalvarGeral").addEventListener("click", () => {
+        salvarDadosExplícito();
+    });
+    
+    // Inicializar evento de recalcular total geral quando inputs existem (já incluso)
+    // Melhoria adicional: Se o usuário colar valores, atualizar corretamente.
+    // Garantir que ao carregar página, os cálculos estão OK.
+    window.addEventListener("DOMContentLoaded", () => {
+        carregarDadosIniciais();
+        // Adicionar também listener para qualquer alteração global (já é feito nos eventos)
+        // Corrigir conversão totalGeral em qualquer eventualidade.
+        const observer = new MutationObserver(() => {
+            calcularTotalGeral();
+        });
+        observer.observe(document.getElementById("corpoTabela"), { childList: true, subtree: true, attributes: true });
+    });
+    
+    // Sobrescrever função de recalcular totalGeral por segurança extra
+    window.calcularTotalGeral = calcularTotalGeral;
+    
+    // Atualiza também se houver alteração via dev tools manual
+    setInterval(() => {
+        // apenas garantir que se houver inconsistência, recalcula (leve)
+        let totalExibido = document.getElementById("totalGeral").innerText;
+        let totalCalc = 0;
+        document.querySelectorAll("#corpoTabela tr").forEach(row => {
+            let valorUnit = parseFloat(row.querySelector(".valor")?.value) || 0;
+            let qtd = parseFloat(row.querySelector(".qtd")?.value) || 0;
+            let hora = parseFloat(row.querySelector(".hora")?.value) || 0;
+            let perc = parseFloat(row.querySelector(".porcentagem")?.value) || 0;
+            let sub = (valorUnit * qtd) + hora;
+            let finalItem = sub + (sub * (perc / 100));
+            totalCalc += Math.round(finalItem * 100) / 100;
+        });
+        let totalFormatado = formatarMoeda(totalCalc);
+        if(document.getElementById("totalGeral").innerHTML !== totalFormatado) {
+            document.getElementById("totalGeral").innerHTML = totalFormatado;
+        }
+    }, 300);
+    
+    // Integrar recalculo quando usar setas ou perder foco (garantia extra)
+    document.addEventListener("focusout", function(e) {
+        if(e.target && (e.target.classList && (e.target.classList.contains("valor") || e.target.classList.contains("qtd") || e.target.classList.contains("hora") || e.target.classList.contains("porcentagem")))) {
+            let linha = e.target.closest("tr");
+            if(linha) {
+                calcularLinha(linha);
+                calcularTotalGeral();
+                autoSalvarDados();
+            }
+        }
+    });
+    
+    // Para campos produto, também salvar ao sair
+    document.addEventListener("focusout", function(e) {
+        if(e.target && e.target.classList && e.target.classList.contains("produto")) {
+            autoSalvarDados();
+        }
+    });
+    
+    // Expor funções globais para compatibilidade
+    window.adicionarLinha = adicionarLinha;
+    window.salvarDados = salvarDadosExplícito;
+    
+    // Se houver necessidade adicional, corrigir conversão de moeda no total geral antigo
+    console.log("✅ DN Orçamento melhorado - carregado com parse robusto e auto save");
+</script>
+</body>
+</html>
